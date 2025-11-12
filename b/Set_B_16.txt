@@ -1,0 +1,47 @@
+// This is a Java code snippet, not SQL/Mongo query.
+// It requires the MongoDB Java driver JAR (mongodb-driver-sync.jar)
+
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
+import com.mongodb.client.MongoCursor;
+
+public class MongoDBConnector {
+
+    public static void main(String[] args) {
+        // Connection string
+        String uri = "mongodb://localhost:27017";
+
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            
+            // Get database (it will be created if it doesn't exist)
+            MongoDatabase database = mongoClient.getDatabase("myJavaDB");
+            
+            // Get collection (it will be created if it doesn't exist)
+            MongoCollection<Document> collection = database.getCollection("users");
+            
+            // Clean up previous data
+            collection.drop();
+
+            // Insert a document
+            Document doc = new Document("name", "John Doe")
+                               .append("age", 30)
+                               .append("city", "New York");
+            collection.insertOne(doc);
+            
+            System.out.println("Document inserted successfully.");
+
+            // Find and display the document
+            try (MongoCursor<Document> cursor = collection.find().iterator()) {
+                while (cursor.hasNext()) {
+                    System.out.println(cursor.next().toJson());
+                }
+            }
+
+        } catch (Exception e) {
+            System.err.println("An error occurred: " + e.getMessage());
+        }
+    }
+}

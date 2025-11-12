@@ -1,0 +1,62 @@
+-- Schema Setup
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    dept_id INT,
+    emp_name VARCHAR(50),
+    DoJ DATE,
+    salary DECIMAL(10, 2),
+    commission DECIMAL(5, 2),
+    job_title VARCHAR(50)
+);
+
+CREATE TABLE job_history (
+    Employee_ID INT,
+    old_job_title VARCHAR(50),
+    old_department_ID INT,
+    start_date DATE,
+    end_date DATE
+);
+
+-- Insert Data
+INSERT INTO Employee (emp_id, dept_id, emp_name, DoJ, salary, job_title) VALUES
+(101, 10, 'John', TO_DATE('2015-01-10', 'YYYY-MM-DD'), 50000, 'Clerk');
+INSERT INTO Employee (emp_id, dept_id, emp_name, DoJ, salary, job_title) VALUES
+(102, 20, 'Jane', TO_DATE('2018-03-15', 'YYYY-MM-DD'), 60000, 'Analyst');
+
+-- 1. Create a Trigger to ensure the salary of the employee is not decreased.
+CREATE OR REPLACE TRIGGER trg_check_salary_decrease
+BEFORE UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+    IF :NEW.salary < :OLD.salary THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Salary cannot be decreased.');
+    END IF;
+END;
+/
+-- Test query (will fail): UPDATE Employee SET salary = 40000 WHERE emp_id = 101;
+-- Test query (will work): UPDATE Employee SET salary = 55000 WHERE emp_id = 101;
+
+
+-- 2. Trigger to record job history when job title is changed.
+CREATE OR REPLACE TRIGGER trg_log_job_change
+AFTER UPDATE OF job_title ON Employee
+FOR EACH ROW
+BEGIN
+    INSERT INTO job_history (
+        Employee_ID,
+        old_job_title,
+        old_department_ID,
+        start_date,
+        end_date
+    )
+    VALUES (
+        :OLD.emp_id,
+        :OLD.job_title,
+        :OLD.dept_id,
+        :OLD.DoJ,
+        SYSDATE
+    );
+END;
+/
+-- Test query: UPDATE Employee SET job_title = 'Senior Clerk', dept_id = 15 WHERE emp_id = 101;
+-- Check result: SELECT * FROM job_history;

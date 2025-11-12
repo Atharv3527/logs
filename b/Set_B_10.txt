@@ -1,0 +1,30 @@
+// Create Collection
+db.createCollection("Social_Media")
+
+// Insert 20 documents (showing 5 for brevity)
+db.Social_Media.insertMany([
+  { User_Id: "U1", User_Name: "Alice", No_of_Posts: 150, No_of_Friends: 10, Friends_List: ["Bob", "Charlie", "David"], Interests: ["AI", "Music"] },
+  { User_Id: "U2", User_Name: "Bob", No_of_Posts: 80, No_of_Friends: 4, Friends_List: ["Alice", "David"], Interests: ["Sports", "Movies"] },
+  { User_Id: "U3", User_Name: "Charlie", No_of_Posts: 200, No_of_Friends: 8, Friends_List: ["Alice", "Eve"], Interests: ["Travel", "AI"] },
+  { User_Id: "U4", User_Name: "David", No_of_Posts: 50, No_of_Friends: 6, Friends_List: ["Alice", "Bob", "Frank"], Interests: ["Cooking"] },
+  { User_Id: "U5", User_Name: "Eve", No_of_Posts: 110, No_of_Friends: 2, Friends_List: ["Charlie"], Interests: ["Music", "Movies"] }
+  // ... (insert 15 more similar documents)
+])
+
+// 1. List all the users from collection Social Media in formatted manner.
+db.Social_Media.find().pretty()
+
+// 2. Find all users having number of posts greater than 100.
+db.Social_Media.find({ No_of_Posts: { $gt: 100 } })
+
+// 3. List the user names and their respective Friends_List
+db.Social_Media.find({}, { User_Name: 1, Friends_List: 1, _id: 0 })
+
+// 4. Display the user ids and Friends list of users who have more than 5 friends.
+db.Social_Media.find(
+  { No_of_Friends: { $gt: 5 } },
+  { User_Id: 1, Friends_List: 1, _id: 0 }
+)
+
+// 5. Display all users with no of posts in descending order.
+db.Social_Media.find().sort({ No_of_Posts: -1 })

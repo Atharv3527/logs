@@ -1,0 +1,59 @@
+// Create Collection and Insert Data
+db.createCollection("Student")
+db.Student.insertMany([
+  { roll_no: 1, name: "A", class: "TE", dept: "Comp", aggregate_marks: 80 },
+  { roll_no: 2, name: "B", class: "TE", dept: "IT", aggregate_marks: 75 },
+  { roll_no: 3, name: "C", class: "SE", dept: "Comp", aggregate_marks: 90 },
+  { roll_no: 4, name: "D", class: "BE", dept: "IT", aggregate_marks: 85 },
+  { roll_no: 5, name: "E", class: "TE", dept: "Comp", aggregate_marks: 88 },
+  { roll_no: 6, name: "F", class: "SE", dept: "IT", aggregate_marks: 92 },
+  { roll_no: 7, name: "G", class: "BE", dept: "Comp", aggregate_marks: 78 },
+  { roll_no: 8, name: "H", class: "TE", dept: "IT", aggregate_marks: 70 }
+])
+
+// 1. Finding the total marks of students of "TE" class department-wise.
+var map_te_total = function() {
+    if (this.class === "TE") {
+        emit(this.dept, this.aggregate_marks);
+    }
+};
+var reduce_te_total = function(key, values) {
+    return Array.sum(values);
+};
+db.Student.mapReduce(map_te_total, reduce_te_total, { out: "te_total_marks" });
+db.te_total_marks.find();
+
+// 2. Finding the highest marks of students of "SE" class department-wise.
+var map_se_highest = function() {
+    if (this.class === "SE") {
+        emit(this.dept, this.aggregate_marks);
+    }
+};
+var reduce_se_highest = function(key, values) {
+    return Math.max(...values);
+};
+db.Student.mapReduce(map_se_highest, reduce_se_highest, { out: "se_highest_marks" });
+db.se_highest_marks.find();
+
+// 3. Find Average marks of students of "BE" class department-wise.
+var map_be_avg = function() {
+    if (this.class === "BE") {
+        emit(this.dept, { total: this.aggregate_marks, count: 1 });
+    }
+};
+var reduce_be_avg = function(key, values) {
+    var reduced = { total: 0, count: 0 };
+    values.forEach(function(val) {
+        reduced.total += val.total;
+        reduced.count += val.count;
+    });
+    return reduced;
+};
+var finalize_be_avg = function(key, reduced) {
+    return reduced.total / reduced.count;
+};
+db.Student.mapReduce(map_be_avg, reduce_be_avg, {
+    out: "be_avg_marks",
+    finalize: finalize_be_avg
+});
+db.be_avg_marks.find();

@@ -1,0 +1,59 @@
+<?php
+// This is a PHP code snippet, not SQL/Mongo query.
+// It requires a PHP server with the 'mysqli' extension enabled.
+
+$servername = "localhost"; // or "127.0.0.1"
+$username = "root";        // your MySQL username
+$password = "your_password"; // your MySQL password
+$dbname = "your_database";   // your MySQL database name
+
+// 1. Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// 2. Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+echo "Connected successfully<br>";
+
+// 3. Example: Create a table (if it doesn't exist)
+$sql_create = "CREATE TABLE IF NOT EXISTS Users (
+    id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    firstname VARCHAR(30) NOT NULL,
+    lastname VARCHAR(30) NOT NULL,
+    email VARCHAR(50)
+)";
+
+if ($conn->query($sql_create) === TRUE) {
+    echo "Table 'Users' checked/created successfully<br>";
+} else {
+    echo "Error creating table: " . $conn->error . "<br>";
+}
+
+// 4. Example: Insert data
+$sql_insert = "INSERT INTO Users (firstname, lastname, email)
+VALUES ('John', 'Doe', 'john@example.com')";
+
+if ($conn->query($sql_insert) === TRUE) {
+    echo "New record created successfully<br>";
+} else {
+    echo "Error inserting record: " . $conn->error . "<br>";
+}
+
+// 5. Example: Select data
+$sql_select = "SELECT id, firstname, lastname FROM Users";
+$result = $conn->query($sql_select);
+
+if ($result->num_rows > 0) {
+    // Output data of each row
+    while($row = $result->fetch_assoc()) {
+        echo "id: " . $row["id"]. " - Name: " . $row["firstname"]. " " . $row["lastname"]. "<br>";
+    }
+} else {
+    echo "0 results<br>";
+}
+
+// 6. Close connection
+$conn->close();
+
+?>

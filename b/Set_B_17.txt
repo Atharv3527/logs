@@ -1,0 +1,85 @@
+-- Schema Setup (using schema from PS 8)
+CREATE TABLE Locations (
+    location_id INT PRIMARY KEY,
+    street_address VARCHAR(100),
+    postal_code VARCHAR(20),
+    city VARCHAR(50),
+    state VARCHAR(50),
+    country_id VARCHAR(2)
+);
+
+CREATE TABLE Departments (
+    Department_id INT PRIMARY KEY,
+    Department_name VARCHAR(50),
+    Manager_id INT,
+    Location_id INT,
+    FOREIGN KEY (Location_id) REFERENCES Locations(location_id)
+);
+
+CREATE TABLE Manager (
+    Manager_id INT PRIMARY KEY,
+    Manager_name VARCHAR(50)
+);
+
+CREATE TABLE Employee (
+    Employee_id INT PRIMARY KEY,
+    First_name VARCHAR(50),
+    Last_name VARCHAR(50),
+    hire_date DATE,
+    salary DECIMAL(10, 2),
+    Job_title VARCHAR(50),
+    manager_id INT,
+    department_id INT,
+    FOREIGN KEY (department_id) REFERENCES Departments(Department_id),
+    FOREIGN KEY (manager_id) REFERENCES Manager(Manager_id)
+);
+
+-- Insert Data
+INSERT INTO Locations VALUES (1, '123 Main St', '10001', 'New York', 'NY', 'US');
+INSERT INTO Locations VALUES (2, '456 Oak St', '90001', 'Los Angeles', 'CA', 'US');
+
+INSERT INTO Departments VALUES (10, 'Sales', 101, 1);
+INSERT INTO Departments VALUES (20, 'IT', 102, 2);
+INSERT INTO Departments VALUES (30, 'IT_Support', 102, 2);
+
+INSERT INTO Manager VALUES (101, 'Manager_Adam');
+INSERT INTO Manager VALUES (102, 'Manager_Ben');
+
+INSERT INTO Employee VALUES (1, 'John', 'Smith', '2000-06-10', 60000, 'Clerk', 101, 10);
+INSERT INTO Employee VALUES (2, 'Jane', 'Doe', '2016-08-15', 75000, 'Programmer', 102, 20);
+INSERT INTO Employee VALUES (3, 'Robert', 'Singh', '2017-01-20', 50000, 'Analyst', 101, 10);
+INSERT INTO Employee VALUES (4, 'Emily', 'Jones', '2018-03-30', 85000, 'Programmer', 102, 20);
+INSERT INTO Employee VALUES (5, 'Michael', 'Brown', '2019-11-05', 40000, 'HR_Rep', NULL, 30);
+INSERT INTO Employee VALUES (6, 'David', 'Lee', '2002-05-12', 90000, 'Manager_Rep', 102, 20);
+
+-- 1. Write a query to find the names (first_name, last_name), the salary of the employees who earn more than the average salary and who works in any of the IT departments.
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee)
+  AND department_id IN (SELECT Department_id FROM Departments WHERE Department_name LIKE 'IT%');
+
+-- 2. Write a query to find the names (first_name, last_name), the salary of the employees who earn the same salary as the minimum salary for all departments.
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary IN (SELECT MIN(salary) FROM Employee GROUP BY department_id);
+
+-- 3. Write a query to display the employee ID, first name, last names, salary of all employees whose salary is above average for their departments.
+SELECT e1.Employee_id, e1.First_name, e1.Last_name, e1.salary
+FROM Employee e1
+WHERE e1.salary > (
+    SELECT AVG(e2.salary)
+    FROM Employee e2
+    WHERE e2.department_id = e1.department_id
+);
+
+-- 4. Write a query to display the department name, manager name, and city.
+SELECT d.Department_name, m.Manager_name, l.city
+FROM Departments d
+JOIN Locations l ON d.Location_id = l.location_id
+LEFT JOIN Manager m ON d.Manager_id = m.Manager_id;
+
+-- 5. Write a query to display the name (first_name, last_name), hire date, salary of all managers whose experience is more than 15 years.
+SELECT e.First_name, e.Last_name, e.hire_date, e.salary
+FROM Employee e
+JOIN Departments d ON e.Employee_id = d.Manager_id
+WHERE DATEDIFF(CURDATE(), e.hire_date) / 365 > 15;

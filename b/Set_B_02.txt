@@ -1,0 +1,88 @@
+-- Creating the Branch Table
+CREATE TABLE Branch (
+    Branch_ID VARCHAR(10) PRIMARY KEY,
+    Branch_Name VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+-- Creating the Customer Table
+CREATE TABLE Customer (
+    CustID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Cust_Address VARCHAR(100),
+    Phone_no VARCHAR(15),
+    Email_ID VARCHAR(50),
+    Age INT
+);
+
+-- Creating the Account Table
+CREATE TABLE Account (
+    Account_no VARCHAR(20) PRIMARY KEY,
+    Branch_ID VARCHAR(10),
+    CustID INT,
+    open_date DATE,
+    Account_type VARCHAR(20),
+    Balance DECIMAL(10, 2),
+    FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+    FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+-- Inserting Data into Branch Table
+INSERT INTO Branch (Branch_ID, Branch_Name, Address) VALUES 
+('B1', 'Main Branch', 'Pune'),
+('B2', 'West Branch', 'Mumbai'),
+('B3', 'South Branch', 'Delhi');
+
+-- Inserting Data into Customer Table
+INSERT INTO Customer (CustID, Name, Cust_Address, Phone_no, Email_ID, Age) VALUES 
+(101, 'Anil', 'Pune', '11111', 'anil@a.com', 30),
+(102, 'Sunil', 'Mumbai', '22222', 'sunil@s.com', 40),
+(103, 'Ravi', 'Delhi', '33333', 'ravi@r.com', 35);
+
+-- Inserting Data into Account Table
+INSERT INTO Account (Account_no, Branch_ID, CustID, open_date, Account_type, Balance) VALUES 
+('A1001', 'B1', 101, '2018-08-16', 'Saving', 5000.00),
+('A1002', 'B2', 102, '2018-08-16', 'Saving', 10000.00),
+('A1003', 'B1', 103, '2018-02-16', 'Loan', 15000.00);
+
+-- 1. Create the tables with referential integrity. (Done above)
+
+-- 2. Draw the ER diagram for the same.
+-- (This is a visual task. The relationships are:
+--  - One Customer can have Many Accounts.
+--  - One Branch can have Many Accounts.)
+
+-- 3. Create a View as Saving account displaying the customer details with the open date as 16/8/2018.
+CREATE VIEW Saving_account AS
+SELECT c.CustID, c.Name, c.Cust_Address, c.Phone_no, c.Email_ID, c.Age, a.open_date
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.open_date = '2018-08-16' AND a.Account_type = 'Saving';
+
+-- 4. Update the View with Cust_Address as Pune for CustID = 103.
+-- (Note: Updating a view based on a join is complex and often restricted. This updates the base table 'Customer'.)
+UPDATE Customer
+SET Cust_Address = 'Pune'
+WHERE CustID = 103;
+
+-- 5. Create a View as Loan account displaying the customer details with the open date as 16/2/2018.
+CREATE VIEW Loan_account AS
+SELECT c.CustID, c.Name, c.Cust_Address, c.Phone_no, c.Email_ID, c.Age, a.open_date
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.open_date = '2018-02-16' AND a.Account_type = 'Loan';
+
+-- 6. Create an Index on primary key column of table Customer.
+CREATE INDEX idx_customer_custid ON Customer(CustID);
+
+-- 7. Create an Index on primary key column of table Branch.
+CREATE INDEX idx_branch_branchid ON Branch(Branch_ID);
+
+-- 8. Create a sequence on Customer Table.
+-- (Note: MySQL uses AUTO_INCREMENT, not CREATE SEQUENCE. We modify the table.)
+ALTER TABLE Customer MODIFY CustID INT AUTO_INCREMENT;
+
+-- 9. Create synonym 'Cust_info' for branch table.
+-- (Note: CREATE SYNONYM is not standard MySQL. The equivalent is a VIEW.)
+CREATE VIEW Cust_info AS
+SELECT * FROM Branch;

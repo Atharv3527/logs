@@ -1,0 +1,50 @@
+// Create Collection and Insert Data
+// (Schema modified to include 'Price' as required by Q3)
+db.createCollection("Book")
+db.Book.insertMany([
+  { Title: "Book A", Author_name: "Author 1", Borrowed_status: "True", Price: 250 },
+  { Title: "Book B", Author_name: "Author 2", Borrowed_status: "False", Price: 350 },
+  { Title: "Book C", Author_name: "Author 1", Borrowed_status: "True", Price: 400 },
+  { Title: "Book D", Author_name: "Author 3", Borrowed_status: "False", Price: 150 },
+  { Title: "Book E", Author_name: "Author 2", Borrowed_status: "True", Price: 320 }
+])
+
+// 1. Display Author wise list of books.
+var map1 = function() {
+    emit(this.Author_name, this.Title);
+};
+
+var reduce1 = function(key, values) {
+    return values.join(', ');
+};
+
+db.Book.mapReduce(map1, reduce1, { out: "author_book_list" });
+db.author_book_list.find();
+
+// 2. Display Author wise list of books having Borrowed status as "True".
+var map2 = function() {
+    if (this.Borrowed_status === "True") {
+        emit(this.Author_name, this.Title);
+    }
+};
+
+var reduce2 = function(key, values) {
+    return values.join(', ');
+};
+
+db.Book.mapReduce(map2, reduce2, { out: "author_borrowed_list" });
+db.author_borrowed_list.find();
+
+// 3. Display Author wise list of books having price greater than 300.
+var map3 = function() {
+    if (this.Price > 300) {
+        emit(this.Author_name, this.Title);
+    }
+};
+
+var reduce3 = function(key, values) {
+    return values.join(', ');
+};
+
+db.Book.mapReduce(map3, reduce3, { out: "author_pricey_list" });
+db.author_pricey_list.find();

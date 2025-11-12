@@ -1,0 +1,58 @@
+// Create Collection
+db.createCollection("Student_Data")
+
+// Insert Data
+db.Student_Data.insertMany([
+  { Student_ID: "S101", Student_Name: "Amit", Department: "IT", Marks: 85 },
+  { Student_ID: "S102", Student_Name: "Priya", Department: "Comp", Marks: 90 },
+  { Student_ID: "S103", Student_Name: "Rahul", Department: "IT", Marks: 78 },
+  { Student_ID: "S104", Student_Name: "Sneha", Department: "E&TC", Marks: 82 },
+  { Student_ID: "S105", Student_Name: "Vikram", Department: "Comp", Marks: 95 },
+  { Student_ID: "S106", Student_Name: "Meera", Department: "IT", Marks: 88 }
+])
+
+// 1. Display all Students based on their departments along with an average Marks of a particular department.
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      avgMarks: { $avg: "$Marks" },
+      students: { $push: "$Student_Name" }
+    }
+  }
+])
+
+// 2. Displays the number of Students associated along with a particular department.
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      studentCount: { $sum: 1 }
+    }
+  }
+])
+
+// 3. Display list of Students with the highest Marks in each Department in descending order of Marks.
+db.Student_Data.aggregate([
+  { $sort: { Marks: -1 } },
+  {
+    $group: {
+      _id: "$Department",
+      highestMark: { $first: "$Marks" },
+      studentName: { $first: "$Student_Name" }
+    }
+  },
+  { $sort: { highestMark: -1 } }
+])
+
+// 4. Create an index on field Student_ID.
+db.Student_Data.createIndex({ Student_ID: 1 })
+
+// 5. Create an index on fields "Student Name and "Department".
+db.Student_Data.createIndex({ Student_Name: 1, Department: 1 })
+
+// 6. Drop an index on field Student_ID.
+db.Student_Data.dropIndex("Student_ID_1")
+
+// 7. Drop an index on fields "Student_Name' and "Department".
+db.Student_Data.dropIndex("Student_Name_1_Department_1")

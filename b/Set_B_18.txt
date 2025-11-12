@@ -1,0 +1,100 @@
+-- Schema Setup
+CREATE TABLE Account (
+    Account_No INT PRIMARY KEY,
+    Cust_Name VARCHAR(50),
+    Balance DECIMAL(10, 2),
+    NoOfYears INT
+);
+
+CREATE TABLE Earned_Interest (
+    Account_No INT,
+    Interest_Amt DECIMAL(10, 2),
+    FOREIGN KEY (Account_No) REFERENCES Account(Account_No)
+);
+
+-- Insert Data
+INSERT INTO Account VALUES (101, 'Customer A', 50000, 5);
+INSERT INTO Account VALUES (102, 'Customer B', 80000, 3);
+INSERT INTO Account VALUES (103, 'Customer C', 20000, 10);
+
+-- 1. PL/SQL procedure to calculate and store simple interest.
+-- (Enter 101 for Account_No and 5 for Interest_Rate at prompts)
+CREATE OR REPLACE PROCEDURE calculate_simple_interest (
+    p_account_no IN Account.Account_No%TYPE,
+    p_interest_rate IN NUMBER
+)
+IS
+    v_balance Account.Balance%TYPE;
+    v_years Account.NoOfYears%TYPE;
+    v_interest_amt Earned_Interest.Interest_Amt%TYPE;
+    
+    CURSOR c_interest IS SELECT * FROM Earned_Interest;
+    v_interest_rec Earned_Interest%ROWTYPE;
+BEGIN
+    -- Get account details
+    SELECT Balance, NoOfYears
+    INTO v_balance, v_years
+    FROM Account
+    WHERE Account_No = p_account_no;
+    
+    -- Calculate simple interest (P*N*R / 100)
+    v_interest_amt := (v_balance * v_years * p_interest_rate) / 100;
+    
+    -- Store in Earned_Interest table
+    INSERT INTO Earned_Interest (Account_No, Interest_Amt)
+    VALUES (p_account_no, v_interest_amt);
+    
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Interest calculated and stored for ' || p_account_no);
+    
+    -- Display all details of Earned_Interest Table
+    DBMS_OUTPUT.PUT_LINE('--- Earned Interest Table ---');
+    OPEN c_interest;
+    LOOP
+        FETCH c_interest INTO v_interest_rec;
+        EXIT WHEN c_interest%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE('Account: ' || v_interest_rec.Account_No || ', Interest: ' || v_interest_rec.Interest_Amt);
+    END LOOP;
+    CLOSE c_interest;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Account ' || p_account_no || ' not found.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+        ROLLBACK;
+END;
+/
+
+-- To run the procedure:
+-- BEGIN
+--     calculate_simple_interest(&Account_No, &Interest_Rate);
+-- END;
+-- /
+
+
+-- 2. PLSQL function (implemented as a procedure) to display records > 50,000.
+-- (Note: A function cannot "display" records directly. A procedure is the correct tool for this.)
+CREATE OR REPLACE PROCEDURE display_high_balance_accounts
+IS
+    CURSOR c_high_balance IS
+        SELECT * FROM Account WHERE Balance > 50000;
+    v_acct Account%ROWTYPE;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('--- Accounts with Balance > 50,000 ---');
+    OPEN c_high_balance;
+    LOOP
+        FETCH c_high_balance INTO v_acct;
+        EXIT WHEN c_high_balance%NOTFOUND;
+        
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_acct.Account_No || ', Name: ' || v_acct.Cust_Name || ', Balance: ' || v_acct.Balance);
+    END LOOP;
+    CLOSE c_high_balance;
+END;
+/
+
+-- To run the procedure:
+-- BEGIN
+--     display_high_balance_accounts;
+-- END;
+-- /

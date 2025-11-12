@@ -1,0 +1,72 @@
+-- Schema Setup
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    dept_id INT,
+    emp_name VARCHAR(50),
+    DoJ DATE,
+    salary DECIMAL(10, 2),
+    commission DECIMAL(5, 2),
+    job_title VARCHAR(50)
+);
+
+CREATE TABLE Salary_Increment (
+    emp_id INT,
+    new_salary DECIMAL(10, 2)
+);
+
+-- Insert Data
+INSERT INTO Employee (emp_id, dept_id, emp_name, DoJ, salary, job_title) VALUES
+(115, 10, 'John Doe', TO_DATE('2010-01-15', 'YYYY-MM-DD'), 50000, 'Manager'),
+(116, 20, 'Jane Smith', TO_DATE('2018-03-20', 'YYYY-MM-DD'), 40000, 'Analyst'),
+(117, 10, 'Robert Brown', TO_DATE('2022-05-10', 'YYYY-MM-DD'), 30000, 'Clerk');
+
+-- PL/SQL Unnamed Block
+-- (Run this block in a PL/SQL environment. It will prompt for an emp_id.)
+-- (Enter 115, 116, or 117 to test different conditions)
+
+DECLARE
+    v_emp_id Employee.emp_id%TYPE := &emp_id;
+    v_doj Employee.DoJ%TYPE;
+    v_salary Employee.salary%TYPE;
+    v_new_salary Employee.salary%TYPE;
+    v_experience NUMBER;
+    e_invalid_emp EXCEPTION;
+BEGIN
+    -- Fetch employee details
+    SELECT DoJ, salary
+    INTO v_doj, v_salary
+    FROM Employee
+    WHERE emp_id = v_emp_id;
+
+    -- Calculate experience in years
+    v_experience := TRUNC(MONTHS_BETWEEN(SYSDATE, v_doj) / 12);
+
+    -- Apply salary increment logic
+    IF v_experience > 10 THEN
+        v_new_salary := v_salary * 1.20;
+    ELSIF v_experience > 5 THEN
+        v_new_salary := v_salary * 1.10;
+    ELSE
+        v_new_salary := v_salary * 1.05;
+    END IF;
+
+    -- Store the incremented salary
+    INSERT INTO Salary_Increment (emp_id, new_salary)
+    VALUES (v_emp_id, v_new_salary);
+    
+    -- Update the original Employee table as well (optional, but logical)
+    UPDATE Employee
+    SET salary = v_new_salary
+    WHERE emp_id = v_emp_id;
+
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Salary updated for employee ' || v_emp_id);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee ID ' || v_emp_id || ' not found.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('An error occurred: ' || SQLERRM);
+        ROLLBACK;
+END;
+/

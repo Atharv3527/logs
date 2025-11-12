@@ -1,0 +1,71 @@
+-- Schema Setup
+CREATE TABLE Products (
+    Product_id INT PRIMARY KEY,
+    Product_Name VARCHAR(50),
+    Product_Type VARCHAR(50),
+    Price DECIMAL(10, 2)
+);
+
+-- Insert Data
+INSERT INTO Products VALUES (1, 'T-Shirt', 'Apparel', 1500);
+INSERT INTO Products VALUES (2, 'Laptop', 'Electronics', 60000);
+INSERT INTO Products VALUES (3, 'Jeans', 'Apparel', 3000);
+INSERT INTO Products VALUES (4, 'Headphones', 'Electronics', 5500);
+INSERT INTO Products VALUES (5, 'Jacket', 'Apparel', 8000);
+INSERT INTO Products VALUES (6, 'Shoes', 'Apparel', 4500);
+
+-- 1. Write a parameterized cursor to display all products in the given price range of price and type 'Apparel'.
+-- (Enter 1000 for min and 5000 for max at the prompts)
+DECLARE
+    v_min_price Products.Price%TYPE := &min_price;
+    v_max_price Products.Price%TYPE := &max_price;
+    v_product Products%ROWTYPE;
+    
+    CURSOR c_prod_range (p_min Products.Price%TYPE, p_max Products.Price%TYPE) IS
+        SELECT *
+        FROM Products
+        WHERE Product_Type = 'Apparel'
+          AND Price BETWEEN p_min AND p_max;
+BEGIN
+    OPEN c_prod_range(v_min_price, v_max_price);
+    LOOP
+        FETCH c_prod_range INTO v_product;
+        EXIT WHEN c_prod_range%NOTFOUND;
+        
+        DBMS_OUTPUT.PUT_LINE(v_product.Product_Name || ' - ' || v_product.Price);
+    END LOOP;
+    CLOSE c_prod_range;
+END;
+/
+
+-- 2. Write an explicit cursor to display information of all products with Price greater than 5000.
+DECLARE
+    v_product Products%ROWTYPE;
+    
+    CURSOR c_prod_expensive IS
+        SELECT *
+        FROM Products
+        WHERE Price > 5000;
+BEGIN
+    OPEN c_prod_expensive;
+    LOOP
+        FETCH c_prod_expensive INTO v_product;
+        EXIT WHEN c_prod_expensive%NOTFOUND;
+        
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_product.Product_id || ', Name: ' || v_product.Product_Name || ', Price: ' || v_product.Price);
+    END LOOP;
+    CLOSE c_prod_expensive;
+END;
+/
+
+-- 3. Write an implicit cursor to display the number of records affected by the update operation incrementing Price of all products by 1000.
+BEGIN
+    UPDATE Products
+    SET Price = Price + 1000;
+    
+    -- SQL%ROWCOUNT is the implicit cursor attribute
+    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' records updated.');
+    
+    ROLLBACK; -- Rollback to not save the test update
+END;
+/

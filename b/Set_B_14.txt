@@ -1,0 +1,83 @@
+-- Schema Setup (assuming tables Customer, Branch, Account exist)
+-- (Using schema from PS 11)
+
+-- Creating the Branch Table
+CREATE TABLE Branch (
+    Branch_ID VARCHAR(10) PRIMARY KEY,
+    Branch_Name VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+-- Creating the Customer Table
+CREATE TABLE Customer (
+    CustID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Cust_Address VARCHAR(100),
+    Phone_no VARCHAR(15),
+    Email_ID VARCHAR(50),
+    Age INT
+);
+-- Renaming Email_ID to Email_Address for the problem
+ALTER TABLE Customer CHANGE Email_ID Email_Address VARCHAR(50);
+
+
+-- Creating the Account Table
+CREATE TABLE Account (
+    Account_no VARCHAR(20) PRIMARY KEY,
+    Branch_ID VARCHAR(10),
+    CustID INT,
+    date_open DATE,
+    Account_type VARCHAR(20),
+    Balance DECIMAL(10, 2),
+    FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+    FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+-- Inserting Data
+INSERT INTO Branch (Branch_ID, Branch_Name, Address) VALUES ('B1', 'Main', 'Pune');
+INSERT INTO Customer (CustID, Name, Cust_Address, Phone_no, Email_Address, Age) VALUES 
+(101, 'Anil', 'Pune', '11111', 'anil@a.com', 30),
+(102, 'Amit', 'Mumbai', '22222', 'amit@a.com', 40),
+(103, 'Ravi', 'Pune', '33333', 'ravi@r.com', 50);
+
+INSERT INTO Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance) VALUES 
+('A1001', 'B1', 101, '2018-08-16', 'Saving', 60000.00),
+('A1002', 'B1', 102, '2018-08-16', 'Saving', 10000.00),
+('A1003', 'B1', 103, '2018-02-16', 'Current', 25000.00);
+
+
+-- 1. Modify the size of column "Email_Address" to 20 in Customer table.
+ALTER TABLE Customer
+MODIFY Email_Address VARCHAR(20);
+
+-- 2. Change the column "Email Address" to Not Null in Customer table.
+ALTER TABLE Customer
+MODIFY Email_Address VARCHAR(20) NOT NULL;
+
+-- 3. Display the total customers with the balance > 50,000 Rs.
+SELECT COUNT(DISTINCT CustID) AS Total_Customers
+FROM Account
+WHERE Balance > 50000;
+
+-- 4. Display average balance for account type="Saving Account".
+SELECT AVG(Balance) AS Average_Saving_Balance
+FROM Account
+WHERE Account_type = 'Saving';
+
+-- 5. Display the customer details that lives in Pune or name starts with 'A'.
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune' OR Name LIKE 'A%';
+
+-- 6. Create a table Saving_Account with (Account_no, Branch ID, CustID, date_open, Balance) using Account Table.
+CREATE TABLE Saving_Account AS
+SELECT Account_no, Branch_ID, CustID, date_open, Balance
+FROM Account
+WHERE Account_type = 'Saving';
+
+-- 7. Display the customer details Age wise with balance>=20,000Rs
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance >= 20000
+ORDER BY c.Age;

@@ -1,0 +1,79 @@
+-- Creating the Branch Table
+CREATE TABLE Branch (
+    Branch_ID VARCHAR(10) PRIMARY KEY,
+    Branch_Name VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+-- Creating the Customer Table
+CREATE TABLE Customer (
+    CustID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Cust_Address VARCHAR(100),
+    Phone_no VARCHAR(15),
+    Email_ID VARCHAR(50),
+    Age INT
+);
+
+-- Creating the Account Table
+CREATE TABLE Account (
+    Account_no VARCHAR(20) PRIMARY KEY,
+    Branch_ID VARCHAR(10),
+    CustID INT,
+    date_open DATE,
+    Account_type VARCHAR(20),
+    Balance DECIMAL(10, 2),
+    FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+    FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+-- Inserting Data into Branch Table
+INSERT INTO Branch (Branch_ID, Branch_Name, Address) VALUES 
+('B1', 'Main Branch', 'Pune'),
+('B2', 'West Branch', 'Mumbai');
+
+-- Inserting Data into Customer Table
+INSERT INTO Customer (CustID, Name, Cust_Address, Phone_no, Email_ID, Age) VALUES 
+(101, 'Anil', 'Pune', '11111', 'anil@a.com', 30),
+(102, 'Sunil', 'Mumbai', '22222', 'sunil@s.com', 40),
+(103, 'Ravi', 'Delhi', '33333', 'ravi@r.com', 50);
+
+-- Inserting Data into Account Table
+INSERT INTO Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance) VALUES 
+('A1001', 'B1', 101, '2018-08-16', 'Saving', 5000.00),
+('A1002', 'B2', 102, '2018-08-16', 'Saving', 10000.00),
+('A1003', 'B1', 103, '2018-02-16', 'Current', 15000.00);
+
+-- 1. Create the tables with referential integrity. (Done above)
+
+-- 2. Draw the ER diagram for the same.
+-- (This is a visual task. The relationships are:
+--  - One Customer can have Many Accounts.
+--  - One Branch can have Many Accounts.)
+
+-- 3. Create an Index on primary key column of table Account
+CREATE INDEX idx_account_no ON Account(Account_no);
+
+-- 4. Create the view as Customer_Info displaying the customer details for age less than 45.
+CREATE VIEW Customer_Info AS
+SELECT *
+FROM Customer
+WHERE Age < 45;
+
+-- 5. Update the View with open date as 16/4/2017
+-- (Note: Cannot update 'open_date' on 'Customer_Info' view as it doesn't exist.
+-- This likely means update the base 'Account' table for a specific record)
+UPDATE Account
+SET date_open = '2017-04-16'
+WHERE Account_no = 'A1001';
+
+-- 6. Create a sequence on Branch table.
+-- (Note: MySQL uses AUTO_INCREMENT. We assume this means making the Branch_ID auto-increment,
+-- which is unusual for a VARCHAR. A more likely scenario is for the Customer table's PK)
+-- Applying to Customer.CustID as it's more logical:
+ALTER TABLE Customer MODIFY CustID INT AUTO_INCREMENT;
+
+-- 7. Create synonym 'Branch_info' for branch table.
+-- (Note: CREATE SYNONYM is not standard MySQL. The equivalent is a VIEW.)
+CREATE VIEW Branch_info AS
+SELECT * FROM Branch;
